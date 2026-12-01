@@ -29,7 +29,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@500;700&family=Playfair+Display:wght@600;700&family=Syne:wght@600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=26">
+<link rel="stylesheet" href="styles.css?v=29">
 </head>
 <body>
 <div id="fabs"><a id="fwa" href="#" target="_blank" rel="noopener" aria-label="Escribir por WhatsApp"><i class="fab fa-whatsapp"></i><span>WhatsApp</span></a><button id="bv"><i class="fas fa-star"></i><span>Beneficios</span></button><button id="pv" aria-expanded="false" aria-controls="pp"><i class="fas fa-palette"></i><span>Preview</span></button></div>
@@ -62,6 +62,8 @@ if(pp&&window.MutationObserver)new MutationObserver(go).observe(pp,{attributes:t
 <button type="button" data-e="peluqueria" aria-pressed="false"><i class="fas fa-scissors"></i>Peluquería</button>
 <button type="button" data-e="construccion" aria-pressed="false"><i class="fas fa-helmet-safety"></i>Construcción</button>
 <button type="button" data-e="educacion" aria-pressed="false"><i class="fas fa-chalkboard-user"></i>Educación</button>
+<button type="button" data-e="fotografia" aria-pressed="false"><i class="fas fa-camera-retro"></i>Fotografía</button>
+<button type="button" data-e="textil" aria-pressed="false"><i class="fas fa-shirt"></i>Diseño textil</button>
 <button type="button" data-e="" aria-pressed="true"><i class="fas fa-file-lines"></i>Sin ejemplo</button>
 </div>
 <button class="btn" id="mgo" type="button"><i class="fas fa-eye"></i>Ver cómo queda</button>
@@ -145,6 +147,7 @@ if(pp&&window.MutationObserver)new MutationObserver(go).observe(pp,{attributes:t
 <div class="scs" id="sc"></div>
 <p id="sp"></p>
 <button class="btn" id="sh" style="width:100%;margin-top:12px;justify-content:center"><i class="fas fa-share-nodes"></i>Compartir mi combinación</button>
+<button class="btn" id="cptx" type="button" style="width:100%;margin-top:10px;justify-content:center"><i class="fas fa-copy"></i>Copiar mi combinación como texto</button>
 </div>
 <button class="btn p" id="vp" style="width:100%;margin-top:18px;justify-content:center"><i class="fas fa-tags"></i>Ver planes y precios</button>
 </div>
@@ -285,7 +288,7 @@ if(pp&&window.MutationObserver)new MutationObserver(go).observe(pp,{attributes:t
 <input type="hidden" name="origen" value="novedades-proyecto">
 <input type="hidden" name="idioma" value="es">
 <input type="checkbox" name="botcheck" style="display:none" tabindex="-1" autocomplete="off">
-<span>¿Querés enterarte de las novedades del proyecto? Estamos en la versión 1.11.</span>
+<span>¿Querés enterarte de las novedades del proyecto? Estamos en la versión v12.26.</span>
 <input type="email" name="email" required autocomplete="email" placeholder="tu@email.com" aria-label="Tu email">
 <button type="submit">Avisame</button>
 <div id="nlm" role="status"></div>
@@ -337,6 +340,16 @@ if(pp&&window.MutationObserver)new MutationObserver(go).observe(pp,{attributes:t
 <p data-en="If I change this policy, I will update the date above. I recommend reviewing it from time to time.">Si modifico esta política, voy a actualizar la fecha de arriba. Te recomiendo revisarla de vez en cuando.</p>
 <div class="prb"><button class="btn p" id="priva" type="button"><i class="fas fa-check"></i>Leí y acepto</button></div>
 </dialog>
+<div id="pvb" role="region" aria-label="Aviso de privacidad" hidden>
+<p><span data-en="This site uses a simple visit counter, no cookies.">Este sitio usa un contador de visitas simple, sin cookies.</span> <a href="#" id="pvbl" data-en="See policy">Ver política</a></p>
+<button type="button" id="pvba" class="btn p" data-en="Got it">Entendido</button>
+</div>
+<dialog id="lb" aria-label="Galería de proyectos">
+<button type="button" class="lbb lbx" aria-label="Cerrar"><i class="fas fa-xmark"></i></button>
+<button type="button" class="lbb lbp" aria-label="Anterior"><i class="fas fa-chevron-left"></i></button>
+<figure><img alt=""><figcaption></figcaption></figure>
+<button type="button" class="lbb lbn" aria-label="Siguiente"><i class="fas fa-chevron-right"></i></button>
+</dialog>
 <div id="toast" role="status"><i id="ti" class="fas"></i><span id="tm"></span></div>
 
 <header>
@@ -344,13 +357,13 @@ if(pp&&window.MutationObserver)new MutationObserver(go).observe(pp,{attributes:t
 <div class="bar">
 <a href="#inicio" class="logo"><b id="lgI">NA</b><span id="lgN">NOMBRE APELLIDO</span></a>
 <nav>
-<a href="#inicio">Inicio</a><a href="#sobre-mi">Sobre mí</a><a href="#experiencia">Experiencia</a><a href="#habilidades">Habilidades</a><a href="#formacion">Formación</a><a href="#contacto" class="cta">Contacto</a>
+<a href="#inicio">Inicio</a><a href="#sobre-mi">Sobre mí</a><a href="#experiencia">Experiencia</a><a href="#proyectos">Proyectos</a><a href="#habilidades">Habilidades</a><a href="#formacion">Formación</a><a href="#contacto" class="cta">Contacto</a>
 </nav>
 <div class="rt"><button id="lg" aria-label="Cambiar idioma / Change language"><span data-l="es" class="on">ES</span><span>/</span><span data-l="en">EN</span></button><button id="mb" aria-label="Abrir menú"><i class="fas fa-bars"></i></button></div>
 </div>
 </div>
 <div id="mm">
-<a href="#inicio">Inicio</a><a href="#sobre-mi">Sobre mí</a><a href="#experiencia">Experiencia</a><a href="#habilidades">Habilidades</a><a href="#formacion">Formación</a><a href="#contacto">Contacto</a>
+<a href="#inicio">Inicio</a><a href="#sobre-mi">Sobre mí</a><a href="#experiencia">Experiencia</a><a href="#proyectos">Proyectos</a><a href="#habilidades">Habilidades</a><a href="#formacion">Formación</a><a href="#contacto">Contacto</a>
 </div>
 </header>
 
@@ -462,7 +475,22 @@ if(pp&&window.MutationObserver)new MutationObserver(go).observe(pp,{attributes:t
 </div>
 </section>
 
-<section id="habilidades" class="alt">
+<section id="proyectos" class="alt">
+<div class="wrap">
+<div class="sh"><h2>Proyectos &amp; <span>galería</span></h2><p>Una selección de tus trabajos más representativos.</p></div>
+<div class="pgal" id="pg">
+<figure class="card pj"><div class="pjw"><div class="pjm"><i class="fas fa-image"></i></div></div><figcaption><h3>Proyecto destacado 1</h3><p>Breve descripción del trabajo y de tu participación.</p></figcaption></figure>
+<figure class="card pj"><div class="pjw"><div class="pjm"><i class="fas fa-image"></i></div></div><figcaption><h3>Proyecto destacado 2</h3><p>Breve descripción del trabajo y de tu participación.</p></figcaption></figure>
+<figure class="card pj"><div class="pjw"><div class="pjm"><i class="fas fa-image"></i></div></div><figcaption><h3>Proyecto destacado 3</h3><p>Breve descripción del trabajo y de tu participación.</p></figcaption></figure>
+<figure class="card pj"><div class="pjw"><div class="pjm"><i class="fas fa-image"></i></div></div><figcaption><h3>Trabajo personal</h3><p>Breve descripción del trabajo y de tu participación.</p></figcaption></figure>
+<figure class="card pj"><div class="pjw"><div class="pjm"><i class="fas fa-image"></i></div></div><figcaption><h3>Proyecto en equipo</h3><p>Breve descripción del trabajo y de tu participación.</p></figcaption></figure>
+<figure class="card pj"><div class="pjw"><div class="pjm"><i class="fas fa-image"></i></div></div><figcaption><h3>Trabajo para un cliente</h3><p>Breve descripción del trabajo y de tu participación.</p></figcaption></figure>
+</div>
+<p class="pgc" id="pgc" hidden></p>
+</div>
+</section>
+
+<section id="habilidades">
 <div class="wrap">
 <div class="sh"><h2>Habilidades &amp; <span>competencias</span></h2><p>Lo que sabés hacer y cómo lo aplicás en cada trabajo.</p></div>
 <div class="grid2">
@@ -480,7 +508,7 @@ if(pp&&window.MutationObserver)new MutationObserver(go).observe(pp,{attributes:t
 </div>
 </section>
 
-<section id="formacion">
+<section id="formacion" class="alt">
 <div class="wrap">
 <div class="sh"><h2>Formación &amp; <span>certificaciones</span></h2></div>
 <div class="grid2 edu">
@@ -515,7 +543,7 @@ if(pp&&window.MutationObserver)new MutationObserver(go).observe(pp,{attributes:t
 </div>
 </section>
 
-<section id="contacto" class="alt">
+<section id="contacto">
 <div class="wrap">
 <div class="sh"><h2>Hablemos y <span>trabajemos</span></h2><p>¿Tenés un proyecto o una oportunidad en mente? Escribime.</p></div>
 <div class="contact">
@@ -534,7 +562,7 @@ if(pp&&window.MutationObserver)new MutationObserver(go).observe(pp,{attributes:t
 
 <footer><div class="wrap"><p>© 2026 "@rebelkidfbrii". Todos los derechos reservados.</p><p><a href="#" id="privl">Política de privacidad</a></p><p id="ftC">Ciudad, País</p></div></footer>
 
-<script src="script.js?v=26"></script>
+<script src="script.js?v=29"></script>
 <script data-goatcounter="https://rebelkidfbrii.goatcounter.com/count"
         async src="//gc.zgo.at/count.js"></script>
 </body>
