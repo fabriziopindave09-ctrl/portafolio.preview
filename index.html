@@ -38,6 +38,13 @@
 <h4>Bienvenido/a a la preview de portafolios virtuales</h4>
 <p>Así puede verse tu portafolio. Probá distintos colores y elegí el que más vaya con vos.</p>
 <video autoplay muted loop playsinline preload="metadata" poster="poster.jpg" aria-label="Demo: cambiar el color, cargar un ejemplo de peluquería y compartir por WhatsApp" style="display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:12px;margin:0 0 18px;background:#000"><source src="demo-portafolio.mp4" type="video/mp4"></video>
+<script>(function(){var v=document.querySelector('#pp video'),pp=document.getElementById('pp');if(!v)return;var off=false;v.muted=true;v.defaultMuted=true;v.setAttribute('playsinline','');v.setAttribute('webkit-playsinline','');
+function go(){if(off)return;var p=v.play();if(p&&p.catch)p.catch(function(){})}
+go();v.addEventListener('loadeddata',go);v.addEventListener('canplay',go);
+['touchend','click','pointerup'].forEach(function(e){document.addEventListener(e,function(){if(v.paused)go()},{passive:true,capture:true})});
+v.addEventListener('click',function(ev){ev.stopPropagation();if(v.paused){off=false;go()}else{off=true;v.pause()}});
+document.addEventListener('visibilitychange',function(){if(!document.hidden)go()});
+if(pp&&window.MutationObserver)new MutationObserver(go).observe(pp,{attributes:true,attributeFilter:['class']})})()</script>
 <div id="me">
 <b class="mt">Probalo con tu nombre</b>
 <small>Se ve en vivo en la preview. Si compartís tu combinación o pedís tu portafolio, estos datos viajan en el link y en el mensaje.</small>
