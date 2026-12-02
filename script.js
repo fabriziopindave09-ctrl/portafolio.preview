@@ -26,26 +26,29 @@ function copy(text,msg){
 const _ld={};
 function loadJs(src){return _ld[src]||(_ld[src]=new Promise((ok,ko)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>{delete _ld[src];ko(new Error('No se pudo cargar '+src))};document.head.appendChild(s)}))}
 let cvBusy=false;
-async function downloadCV(){
+async function pdfDownload(fn,msg,done,track_){
   if(cvBusy)return;cvBusy=true;
-  document.querySelectorAll('#dlcv,.dlcv').forEach(b=>b.disabled=true);
-  toast(L('Armando tu CV en PDF...','Building your CV as a PDF...'),'fa-file-pdf');
+  const bs=[...document.querySelectorAll('.dlcv')],orig=bs.map(b=>b.innerHTML);
+  bs.forEach(b=>{b.disabled=true;b.classList.add('busy');const sp=b.querySelector('span');if(sp)sp.textContent=L('Generando...','Generating...')});
+  toast(msg,'fa-file-pdf');
   try{
     if(!window.PDFLib)await loadJs('pdf-lib.min.js?v=1');
-    if(!window.cvBuild)await loadJs('cvpdf.js?v=1');
-    const r=await window.cvBuild();
+    if(!window.cvBuild)await loadJs('cvpdf.js?v=2');
+    const r=await window[fn]();
     const url=URL.createObjectURL(new Blob([r.bytes],{type:'application/pdf'}));
     const a=document.createElement('a');a.href=url;a.download=r.name;a.rel='noopener';document.body.appendChild(a);a.click();a.remove();
     setTimeout(()=>URL.revokeObjectURL(url),60000);
-    toast(L('Listo: se descargó la preview de tu CV','Done: your CV preview was downloaded'),'fa-file-arrow-down');
-    try{track('/descarga-cv-preview','Descarga de CV preview'+(SMP?' ('+SMP+')':''),true)}catch(e){}
+    toast(done,'fa-file-arrow-down');
+    try{track(track_[0],track_[1]+(SMP?' ('+SMP+')':''),true)}catch(e){}
   }catch(err){
     console.error(err);
     toast(L('No se pudo generar el PDF. Probá de nuevo.','Could not build the PDF. Please try again.'),'fa-triangle-exclamation');
   }
+  bs.forEach((b,i)=>{b.innerHTML=orig[i];b.disabled=false;b.classList.remove('busy')});
   cvBusy=false;
-  document.querySelectorAll('#dlcv,.dlcv').forEach(b=>b.disabled=false);
 }
+function downloadCV(){return pdfDownload('cvBuild',L('Armando tu CV en PDF...','Building your CV as a PDF...'),L('Listo: se descargó la preview de tu CV','Done: your CV preview was downloaded'),['/descarga-cv-preview','Descarga de CV preview'])}
+function downloadCards(){return pdfDownload('cardBuild',L('Armando la hoja de tarjetas...','Building the card sheet...'),L('Listo: se descargó la hoja de tarjetas','Done: the card sheet was downloaded'),['/descarga-tarjetas-preview','Descarga de tarjetas preview'])}
 const root=document.documentElement,pv=document.getElementById('pv'),pp=document.getElementById('pp'),sws=document.querySelectorAll('.sw');
 function openP(o){pp.classList.toggle('open',o);pv.setAttribute('aria-expanded',o);if(o)loadFonts()}
 pv.onclick=()=>openP(!pp.classList.contains('open'));
@@ -750,7 +753,7 @@ var phoneFrame=null,phoneReady=false,phoneOn=false;
 const phEl=g$('ph'),pwEl=g$('pw'),vmb=g$('vmb');
 if(EMB||!/^(https?|file):$/.test(location.protocol))g$('vm').hidden=true;
 function phoneSrc(){const u=shareURL();return location.href.split(/[?#]/)[0]+u.slice(u.indexOf('?'))}
-function phoneState(){const c=combo();return{t:c.t,m:c.m,f:c.f,b:c.b,p:c.p,n:ME.n,r:ME.r,c:ME.c,e:SMP||'',l:LANG,cur:CUR}}
+function phoneState(){const c=combo();return{t:c.t,m:c.m,f:c.f,b:c.b,p:c.p,n:ME.n,r:ME.r,c:ME.c,e:SMP||'',l:LANG,cur:CUR,ph:PHOTO.url}}
 function syncPhone(){
   if(!phoneFrame||!phoneReady||!phoneOn)return;
   try{phoneFrame.contentWindow.postMessage({pv:'state',s:phoneState()},'*')}catch(e){}
@@ -787,6 +790,7 @@ function pvApply(s){
   if(s.m==='dark'||s.m==='light')mode(s.m,true);
   if(has('.ft[data-f]','f',s.f))font(s.f);
   if(has('.bgb','b',s.b))bg(s.b);
+  if(typeof s.ph==='string'&&s.ph!==PHOTO.url)setPhotoImg(/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(s.ph)?s.ph:'');
   setPhoto(s.p===true);
   setSample(typeof s.e==='string'?s.e:'');
   setMe({n:s.n,r:s.r,c:s.c});applyMe();
@@ -935,3 +939,53 @@ function comboText(){
   return ln.join('\n');
 }
 document.getElementById('cptx').onclick=()=>copy(comboText(),L('Combinación copiada como texto','Combination copied as text'));
+
+// ---- video de demo ampliado
+(function(){
+  const z=document.getElementById('vz'),d=document.getElementById('vd'),dv=document.getElementById('vdv'),sm=document.querySelector('#pp video');
+  if(!z||!d||!dv)return;
+  z.onclick=e=>{e.stopPropagation();if(sm)sm.pause();dv.src='demo-portafolio.mp4';d.showModal();dv.play().catch(()=>{})};
+  const close=()=>{dv.pause();d.close()};
+  d.querySelector('.bx').onclick=close;
+  d.addEventListener('click',e=>{if(e.target===d)close()});
+  d.addEventListener('close',()=>{dv.removeAttribute('src');dv.load();if(sm)sm.play().catch(()=>{})});
+})();
+
+// ---- foto de prueba: se procesa en el navegador y no sale de él
+var PHOTO={url:'',img:null};
+function setPhotoImg(url){
+  PHOTO.url=url||'';PHOTO.img=null;
+  const x=document.getElementById('pfx');if(x)x.hidden=!PHOTO.url;
+  if(PHOTO.url){
+    const im=new Image();im.alt='';im.onload=()=>{PHOTO.img=im};im.src=PHOTO.url;
+    av.innerHTML='';av.appendChild(im.cloneNode());av.classList.add('has');
+  }else{av.innerHTML='<i class="fas fa-user"></i>';av.classList.remove('has')}
+}
+async function readPhoto(file){
+  if(!file||!/^image\//.test(file.type)||file.size>25*1024*1024)throw 0;
+  let src,w,h;
+  try{src=await createImageBitmap(file,{imageOrientation:'from-image'});w=src.width;h=src.height}
+  catch(e){
+    const u=URL.createObjectURL(file);
+    src=await new Promise((ok,ko)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=ko;i.src=u});
+    URL.revokeObjectURL(u);w=src.naturalWidth;h=src.naturalHeight;
+  }
+  if(!w||!h)throw 0;
+  const S=Math.min(480,w,h),c=document.createElement('canvas');c.width=c.height=S;
+  const m=Math.min(w,h),cx=c.getContext('2d');
+  cx.fillStyle='#fff';cx.fillRect(0,0,S,S);
+  cx.drawImage(src,(w-m)/2,(h-m)/2,m,m,0,0,S,S);
+  if(src.close)src.close();
+  return c.toDataURL('image/jpeg',.86);
+}
+(function(){
+  const fi=document.getElementById('pfi'),fb=document.getElementById('pfb'),fx=document.getElementById('pfx');
+  if(!fi||!fb||!fx)return;
+  fb.onclick=()=>fi.click();
+  fi.onchange=async()=>{
+    const f=fi.files&&fi.files[0];fi.value='';if(!f)return;
+    try{setPhotoImg(await readPhoto(f));setPhoto(true);renderSummary();toast(L('Listo: así se ve tu foto','Done: this is how your photo looks'),'fa-camera');try{track('/foto-prueba','Probó con su foto',true)}catch(e){}}
+    catch(e){toast(L('No se pudo leer esa imagen. Probá con otra (JPG o PNG).','Could not read that image. Try another one (JPG or PNG).'),'fa-triangle-exclamation')}
+  };
+  fx.onclick=()=>{setPhotoImg('');renderSummary();toast(L('Foto quitada','Photo removed'),'fa-trash-can')};
+})();

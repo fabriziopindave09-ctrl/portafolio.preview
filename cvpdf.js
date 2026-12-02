@@ -78,6 +78,20 @@ function safe(s){
   });
 }
 
+
+// foto redonda (PNG con transparencia) lista para incrustar
+async function circlePhoto(doc,url){
+  try{
+    const im=await new Promise((ok,ko)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=ko;i.src=url});
+    const S=360,c=document.createElement('canvas');c.width=c.height=S;const x=c.getContext('2d');
+    x.beginPath();x.arc(S/2,S/2,S/2,0,Math.PI*2);x.closePath();x.clip();
+    x.drawImage(im,0,0,S,S);
+    const b64=c.toDataURL('image/png').split(',')[1],bin=atob(b64),u=new Uint8Array(bin.length);
+    for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
+    return await doc.embedPng(u);
+  }catch(e){return null}
+}
+
 async function build(){
   const {PDFDocument,StandardFonts,rgb}=PDFLib;
   const D=readData(),P=palette(),L=(a,b)=>D.en?b:a;
@@ -87,6 +101,9 @@ async function build(){
   const fullName=safe((D.first+' '+D.last).trim()||'Nombre Apellido');
   doc.setTitle('CV - '+fullName);doc.setAuthor(fullName);doc.setSubject(L('Vista previa de CV','CV preview'));doc.setCreator('Portafolios virtuales');
 
+  let photo=null;
+  const av=document.getElementById('av');
+  if(typeof PHOTO!=='undefined'&&PHOTO.url&&av&&!av.hidden)photo=await circlePhoto(doc,PHOTO.url);
   let pg,y,n=0;
   const mainW=W-SB-MX-MR,mx=SB+MX;
   const wid=(t,f,s)=>f.widthOfTextAtSize(t,s);
@@ -114,10 +131,15 @@ async function build(){
     pg.drawRectangle({x:0,y:0,width:SB,height:H,color:col(P.side)});
     if(n>1)return;
     let sy=H-TOP;const sx=18,sw=SB-sx-16;
-    // monograma
-    pill(sx,sy,38,38,{r:10,fill:P.badge});
-    const ini=initials();text(ini,sx+19-wid(ini,B,13)/2,sy-24,B,13,P.side);
-    sy-=62;
+    // foto (si el usuario subió una) o monograma
+    if(photo){
+      pg.drawImage(photo,{x:sx,y:sy-56,width:56,height:56});
+      sy-=80;
+    }else{
+      pill(sx,sy,38,38,{r:10,fill:P.badge});
+      const ini=initials();text(ini,sx+19-wid(ini,B,13)/2,sy-24,B,13,P.side);
+      sy-=62;
+    }
     const head=t=>{spaced(t.toUpperCase(),sx,sy,B,6.4,P.sideAc,1.7);sy-=14};
     // contacto
     head(L('Contacto','Contact'));
@@ -284,5 +306,80 @@ async function build(){
   const mode=document.documentElement.dataset.mode==='light'?'claro':'oscuro';
   return{bytes,name:'cv-'+(slug(fullName)||'preview')+'-'+theme+'-'+mode+'.pdf'};
 }
+
+// ---------- hoja A4 de tarjetas de presentación (9 x 5 cm) con guías de corte
+async function buildCards(){
+  const {PDFDocument,StandardFonts,rgb}=PDFLib;
+  const cs=getComputedStyle(document.documentElement),v=n=>hex2(cs.getPropertyValue(n));
+  const C={bg:v('--bg'),line:v('--line'),hd:v('--hd'),si:v('--si'),tx:v('--txt'),st:v('--st')};
+  const g=id=>document.getElementById(id),T=el=>el?el.textContent.replace(/\s+/g,' ').trim():'';
+  const en=document.documentElement.lang==='en',L=(a,b)=>en?b:a;
+  const li=[...document.querySelectorAll('.bc li')].map(T);
+  const D={name:T(g('bcN')),role:T(g('bcR')),items:li,cap:T(document.querySelector('.bq small')),qr:document.querySelector('.qr svg path').getAttribute('d'),qrFill:'#0b1312'};
+  const doc=await PDFDocument.create();
+  const F=await doc.embedFont(StandardFonts.Helvetica),B=await doc.embedFont(StandardFonts.HelveticaBold);
+  const col=c=>rgb(c[0]/255,c[1]/255,c[2]/255);
+  const mm=x=>x*72/25.4;
+  const CW=mm(90),CH=mm(50),COLS=2,ROWS=5;
+  const pgW=595.28,pgH=841.89,gx=(pgW-CW*COLS)/2,gy=(pgH-CH*ROWS)/2;
+  const pg=doc.addPage([pgW,pgH]);
+  const wid=(t,f,s)=>f.widthOfTextAtSize(t,s);
+  const wrap=(t,f,s,w)=>{t=safe(t);const out=[];let cur='';t.split(/\s+/).filter(Boolean).forEach(word=>{const tr=cur?cur+' '+word:word;if(wid(tr,f,s)<=w||!cur)cur=tr;else{out.push(cur);cur=word}});if(cur)out.push(cur);return out};
+  const rr=(w,h,r)=>`M ${r} 0 H ${w-r} A ${r} ${r} 0 0 1 ${w} ${r} V ${h-r} A ${r} ${r} 0 0 1 ${w-r} ${h} H ${r} A ${r} ${r} 0 0 1 0 ${h-r} V ${r} A ${r} ${r} 0 0 1 ${r} 0 Z`;
+
+  function card(x,y){ // (x,y) = esquina inferior izquierda
+    pg.drawRectangle({x,y,width:CW,height:CH,color:col(C.bg)});
+    // cuadrícula sutil, como en la web
+    const step=CW*.056;
+    for(let i=1;i*step<CW;i++)pg.drawLine({start:{x:x+i*step,y},end:{x:x+i*step,y:y+CH},thickness:.35,color:col(C.line)});
+    for(let j=1;j*step<CH;j++)pg.drawLine({start:{x,y:y+j*step},end:{x:x+CW,y:y+j*step},thickness:.35,color:col(C.line)});
+    const pad=CW*.06,colW=(CW-pad*2-CW*.06)/2.15,lw=colW*1.15,rx=x+pad+lw+CW*.06;
+    // texto (lado izquierdo)
+    let ty=y+CH-pad-12;
+    let ns=CW*.058,nl=wrap(D.name,B,ns,lw);
+    while(nl.length>2&&ns>9){ns-=.6;nl=wrap(D.name,B,ns,lw)}
+    nl.forEach(l=>{pg.drawText(l,{x:x+pad,y:ty,font:B,size:ns,color:col(C.hd)});ty-=ns*1.12});
+    ty-=CW*.01;
+    wrap(D.role,F,CW*.03,lw).forEach(l=>{pg.drawText(l,{x:x+pad,y:ty,font:F,size:CW*.03,color:col(C.si)});ty-=CW*.03*1.25});
+    pg.drawRectangle({x:x+pad,y:ty-CW*.012,width:CW*.1,height:CW*.008,color:col(C.st)});
+    ty-=CW*.04;
+    const fs=Math.max(6,CW*.026);
+    D.items.forEach(t=>{
+      pg.drawCircle({x:x+pad+1.6,y:ty+fs*.33,size:1.2,color:col(C.st)});
+      wrap(t,F,fs,lw-8).slice(0,2).forEach((l,i)=>{pg.drawText(l,{x:x+pad+7,y:ty,font:F,size:fs,color:col(C.tx)});ty-=fs*1.2});
+      ty-=fs*.5;
+    });
+    // QR (lado derecho)
+    const qs=Math.min(colW,CH-pad*2-14),qx=rx+(colW-qs)/2,qyTop=y+CH-pad-(CH-pad*2-14-qs)/2;
+    pg.drawSvgPath(rr(qs,qs,qs*.1),{x:qx,y:qyTop,color:rgb(1,1,1)});
+    const inner=qs*.84,k=inner/29;
+    pg.drawSvgPath(D.qr,{x:qx+(qs-inner)/2,y:qyTop-(qs-inner)/2,scale:k,color:rgb(11/255,19/255,18/255),borderWidth:0});
+    const cap=safe(D.cap),cfs=Math.max(4.6,CW*.0185);
+    pg.drawText(cap,{x:qx+qs/2-wid(cap,F,cfs)/2,y:qyTop-qs-cfs-3,font:F,size:cfs,color:col(C.st)});
+  }
+  for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++)card(gx+c*CW,gy+r*CH);
+
+  // guías de corte: líneas punteadas sobre los bordes + marcas de recorte en los márgenes
+  const gray=rgb(.55,.55,.55),xs=[...Array(COLS+1)].map((_,i)=>gx+i*CW),ys=[...Array(ROWS+1)].map((_,i)=>gy+i*CH);
+  xs.forEach(x=>pg.drawLine({start:{x,y:ys[0]},end:{x,y:ys[ROWS]},thickness:.4,color:gray,dashArray:[3,3]}));
+  ys.forEach(y=>pg.drawLine({start:{x:xs[0],y},end:{x:xs[COLS],y},thickness:.4,color:gray,dashArray:[3,3]}));
+  const m=10,off=4,ink=rgb(.2,.2,.2);
+  xs.forEach(x=>{pg.drawLine({start:{x,y:ys[0]-off},end:{x,y:ys[0]-off-m},thickness:.6,color:ink});pg.drawLine({start:{x,y:ys[ROWS]+off},end:{x,y:ys[ROWS]+off+m},thickness:.6,color:ink})});
+  ys.forEach(y=>{pg.drawLine({start:{x:xs[0]-off,y},end:{x:xs[0]-off-m,y},thickness:.6,color:ink});pg.drawLine({start:{x:xs[COLS]+off,y},end:{x:xs[COLS]+off+m,y},thickness:.6,color:ink})});
+
+  // textos de la hoja
+  const mt=(t,x,y,f,s,c)=>pg.drawText(safe(t),{x,y,font:f,size:s,color:c});
+  const t1=L('Preview de tarjetas de presentación  \u00B7  9 \u00D7 5 cm  \u00B7  10 por hoja A4','Business card preview  \u00B7  9 \u00D7 5 cm  \u00B7  10 per A4 sheet');
+  mt(t1,gx,pgH-30,B,9,rgb(.15,.15,.15));
+  mt(L('Cortá por las líneas punteadas y las marcas de los márgenes. Imprimila al 100 % (sin ajustar a la página).','Cut along the dotted lines and the margin marks. Print at 100% (do not fit to page).'),gx,pgH-43,F,7.2,rgb(.35,.35,.35));
+  mt(L('El QR de este ejemplo es ilustrativo y no abre ningún sitio. Tu tarjeta llevará el QR real de tu portafolio.','The QR in this sample is illustrative and does not open any site. Your card will carry the real QR of your portfolio.'),gx,24,F,7,rgb(.35,.35,.35));
+
+  doc.setTitle(L('Preview de tarjetas de presentación','Business card preview'));doc.setCreator('Portafolios virtuales');
+  const bytes=await doc.save();
+  const slug=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+  const theme=document.documentElement.dataset.theme||'color',mode=document.documentElement.dataset.mode==='light'?'claro':'oscuro';
+  return{bytes,name:'tarjetas-'+(slug(D.name)||'preview')+'-'+theme+'-'+mode+'.pdf'};
+}
+window.cardBuild=buildCards;
 window.cvBuild=build;
 })();
