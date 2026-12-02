@@ -574,3 +574,7 @@ body.pvb-on #pp{bottom:calc(var(--pvbh,76px) + 92px);max-height:calc(100vh - var
 .avatar.has{font-size:0}
 .avatar img{display:block;width:100%;height:100%;object-fit:cover}
 .dlcv.busy{opacity:.6;cursor:wait}
+
+/* "Quién está detrás" desplegable: dentro del acordeón no repite la tarjeta */
+.acc>.me{margin:0 14px 14px;padding:4px 4px 0;border:0;border-radius:0;background:none}
+.acc .me .bi{background:var(--bg)}

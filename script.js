@@ -857,8 +857,8 @@ renderSummary();
 // Lo que está elegido siempre queda visible (aunque esté en la parte plegada), así nadie pierde de vista su selección.
 (function(){
   const G=[
-    {sel:'#pp .sws',vis:8,art:['los','all'],n:['colores','colors']},
-    {sel:'#cs',vis:8,art:['los','all'],n:['colores','colors']},
+    {sel:'#pp .sws',vis:4,art:['los','all'],n:['colores','colors']},
+    {sel:'#cs',vis:4,art:['los','all'],n:['colores','colors']},
     {sel:'#pp .fts',vis:4,art:['las','all'],n:['tipografías','typefaces']},
     {sel:'#pp .bgs',vis:4,art:['los','all'],n:['fondos','backgrounds']}
   ];
