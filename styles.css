@@ -191,7 +191,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px}
 .fld textarea{min-height:110px;resize:vertical}
 .fld input:focus,.fld textarea:focus,.fld select:focus{outline:2px solid var(--st);outline-offset:1px;border-color:var(--st)}
 #cf .btn{width:100%;justify-content:center}
-#cf .btn[disabled]{opacity:.6;cursor:wait}
+#cf .btn[disabled],.dlcv[disabled]{opacity:.6;cursor:wait}
 #cm{min-height:1.2em;margin-top:14px;font-size:.85rem;text-align:center}
 #cm.ok{color:var(--ok)}
 #cm.er{color:#e5736f}

@@ -22,7 +22,30 @@ function copy(text,msg){
   if(navigator.clipboard)navigator.clipboard.writeText(text).then(done,done);
   else{const i=document.createElement('input');i.value=text;document.body.appendChild(i);i.select();document.execCommand('copy');i.remove();done();}
 }
-function downloadCV(){toast('Acá se descarga tu currículum','fa-file-arrow-down');}
+// ---- descarga del CV en PDF (se arma en el navegador con los colores y el rubro elegidos)
+const _ld={};
+function loadJs(src){return _ld[src]||(_ld[src]=new Promise((ok,ko)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>{delete _ld[src];ko(new Error('No se pudo cargar '+src))};document.head.appendChild(s)}))}
+let cvBusy=false;
+async function downloadCV(){
+  if(cvBusy)return;cvBusy=true;
+  document.querySelectorAll('#dlcv,.dlcv').forEach(b=>b.disabled=true);
+  toast(L('Armando tu CV en PDF...','Building your CV as a PDF...'),'fa-file-pdf');
+  try{
+    if(!window.PDFLib)await loadJs('pdf-lib.min.js?v=1');
+    if(!window.cvBuild)await loadJs('cvpdf.js?v=1');
+    const r=await window.cvBuild();
+    const url=URL.createObjectURL(new Blob([r.bytes],{type:'application/pdf'}));
+    const a=document.createElement('a');a.href=url;a.download=r.name;a.rel='noopener';document.body.appendChild(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),60000);
+    toast(L('Listo: se descargó la preview de tu CV','Done: your CV preview was downloaded'),'fa-file-arrow-down');
+    try{track('/descarga-cv-preview','Descarga de CV preview'+(SMP?' ('+SMP+')':''),true)}catch(e){}
+  }catch(err){
+    console.error(err);
+    toast(L('No se pudo generar el PDF. Probá de nuevo.','Could not build the PDF. Please try again.'),'fa-triangle-exclamation');
+  }
+  cvBusy=false;
+  document.querySelectorAll('#dlcv,.dlcv').forEach(b=>b.disabled=false);
+}
 const root=document.documentElement,pv=document.getElementById('pv'),pp=document.getElementById('pp'),sws=document.querySelectorAll('.sw');
 function openP(o){pp.classList.toggle('open',o);pv.setAttribute('aria-expanded',o);if(o)loadFonts()}
 pv.onclick=()=>openP(!pp.classList.contains('open'));
